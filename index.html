@@ -1,0 +1,1063 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0b">
+<title>DosUno · Reconversión Estratégica</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    corePlugins: {
+      preflight: false,
+    }
+  }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#c9a961;
+    --gold-soft:#e8d5a3;
+    --gold-dim:rgba(201,169,97,.15);
+    --ink:#0a0a0b;
+    --ink-2:#141416;
+    --bone:#f4efe6;
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  html,body{background:var(--ink);color:var(--bone);font-family:'Inter',system-ui,-apple-system,sans-serif;overflow:hidden;height:100%;height:100dvh}
+  html{-webkit-text-size-adjust:100%}
+  body{padding-top:calc(var(--safe-top) + 72px);padding-bottom:calc(var(--safe-bottom) + 96px)}
+  
+  /* TIPOGRAFÍA CON !important PARA FORZAR SOBRE TAILWIND */
+  h1,.h1{
+    font-family:'Playfair Display',Georgia,serif !important;
+    font-size:clamp(3.5rem, 10vw, 6rem) !important;
+    line-height:1.05 !important;
+    margin-bottom:1.5rem !important;
+    font-weight:400 !important;
+    letter-spacing:-.02em !important;
+  }
+  h2,.h2{
+    font-family:'Playfair Display',Georgia,serif !important;
+    font-size:clamp(2.5rem, 7vw, 4.5rem) !important;
+    line-height:1.1 !important;
+    margin-bottom:1.25rem !important;
+    font-weight:400 !important;
+    letter-spacing:-.02em !important;
+  }
+  h3,.h3{
+    font-family:'Playfair Display',Georgia,serif !important;
+    font-size:clamp(1.5rem, 3.5vw, 1.75rem) !important;
+    line-height:1.25 !important;
+    margin-bottom:.75rem !important;
+    font-weight:500 !important;
+  }
+  p{
+    font-size:clamp(1.1rem, 2.2vw, 1.25rem) !important;
+    line-height:1.65 !important;
+    margin-bottom:1rem !important;
+  }
+  .lead{
+    font-size:clamp(1.25rem, 2.8vw, 1.5rem) !important;
+    line-height:1.6 !important;
+    color:rgba(244,239,230,.8) !important;
+    margin-bottom:1.75rem !important;
+    font-weight:400 !important;
+  }
+  .serif{
+    font-family:'Playfair Display',Georgia,serif !important;
+  }
+  
+  .gold{color:var(--gold) !important}
+  .bg-gold{background:var(--gold)}
+  .grain{position:fixed;inset:0;pointer-events:none;opacity:.035;z-index:1;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  
+  .slide{
+    position:absolute;
+    top:calc(var(--safe-top) + 72px);
+    left:0;right:0;
+    bottom:calc(var(--safe-bottom) + 96px);
+    overflow-y:auto;
+    overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;
+    display:none;
+    animation:fadeUp .6s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .slide.active{display:block}
+  .slide::-webkit-scrollbar{width:3px}
+  .slide::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  
+  .content-wrap{
+    width:100%;
+    max-width:1200px;
+    margin:0 auto;
+    padding:clamp(2rem,5vw,4rem) clamp(1.5rem,4vw,3rem) clamp(2.5rem,6vw,5rem);
+  }
+  
+  .divider{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:clamp(1.5rem,3vw,2.5rem) 0}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0));border:1px solid rgba(201,169,97,.18);border-radius:12px;transition:all .3s;padding:clamp(1.5rem,3vw,2rem)}
+  .card-glow:active{border-color:var(--gold);transform:scale(.98)}
+  @media(hover:hover){.card-glow:hover{border-color:var(--gold);box-shadow:0 0 40px rgba(201,169,97,.12)}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:clamp(.85rem,1.5vw,1.1rem) clamp(1.5rem,3vw,2rem);border:1px solid var(--gold);color:var(--gold);border-radius:999px;transition:all .3s;font-size:clamp(.75rem,1.5vw,.85rem);letter-spacing:.15em;text-transform:uppercase;min-height:48px;font-weight:500;white-space:nowrap;cursor:pointer}
+  .btn:active{transform:scale(.97)}
+  .btn-solid{background:var(--gold);color:var(--ink)}
+  .tag{display:inline-block;padding:clamp(.5rem,1vw,.65rem) clamp(1rem,2vw,1.5rem);border:1px solid rgba(201,169,97,.4);border-radius:999px;font-size:clamp(.65rem,1.4vw,.75rem);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:500}
+  .num{font-family:'Playfair Display',Georgia,serif;color:var(--gold);line-height:1}
+  .progress-bar{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold-soft));z-index:100;transition:width .4s}
+  
+  .topbar{position:fixed;top:0;left:0;right:0;padding:calc(var(--safe-top) + 1rem) clamp(1.5rem,3vw,2.5rem) 1rem;display:flex;justify-content:space-between;align-items:center;z-index:60;background:linear-gradient(180deg,rgba(10,10,11,.95) 60%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .logo-mark{width:clamp(36px,4vw,44px);height:clamp(36px,4vw,44px);border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;color:var(--gold);font-size:clamp(1rem,2vw,1.2rem);flex-shrink:0}
+  .stat-card{position:relative;overflow:hidden}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  .foda-f{background:linear-gradient(135deg,rgba(46,204,113,.08),transparent);border-color:rgba(46,204,113,.3)}
+  .foda-o{background:linear-gradient(135deg,rgba(201,169,97,.08),transparent);border-color:rgba(201,169,97,.3)}
+  .foda-d{background:linear-gradient(135deg,rgba(231,76,60,.08),transparent);border-color:rgba(231,76,60,.3)}
+  .foda-a{background:linear-gradient(135deg,rgba(52,152,219,.08),transparent);border-color:rgba(52,152,219,.3)}
+  .timeline-item{position:relative;padding-left:clamp(1.5rem,3vw,2rem);border-left:1px solid rgba(201,169,97,.3)}
+  .timeline-item::before{content:'';position:absolute;left:-5px;top:0;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(201,169,97,.2)}
+  .chip{display:inline-flex;align-items:center;gap:.4rem;padding:clamp(.5rem,1vw,.65rem) clamp(.85rem,1.5vw,1.1rem);background:rgba(201,169,97,.08);border:1px solid rgba(201,169,97,.25);border-radius:999px;font-size:clamp(.7rem,1.4vw,.8rem);color:var(--gold-soft);min-height:36px;white-space:nowrap}
+  .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(201,169,97,.12),transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(201,169,97,.06),transparent 50%);pointer-events:none}
+  .gradient-text{background:linear-gradient(135deg,var(--gold) 0%,var(--gold-soft) 50%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .pulse{animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+  .checklist{list-style:none;padding:0}
+  .checklist li{position:relative;padding-left:1.6rem;margin-bottom:.6rem;color:var(--bone);opacity:.9;font-size:clamp(.9rem,1.8vw,1rem)}
+  .checklist li::before{content:'';position:absolute;left:0;top:.5rem;width:11px;height:11px;border:1px solid var(--gold);border-radius:2px}
+  .checklist li::after{content:'';position:absolute;left:2.5px;top:.7rem;width:6px;height:3px;border-left:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(-45deg)}
+  
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:60;background:linear-gradient(0deg,rgba(10,10,11,.98) 70%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:.75rem clamp(1.5rem,3vw,2.5rem) calc(var(--safe-bottom) + .75rem);border-top:1px solid rgba(201,169,97,.15)}
+  .bottom-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:.75rem;max-width:600px;margin:0 auto}
+  .nav-btn{width:48px;height:48px;border:1px solid rgba(201,169,97,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gold);cursor:pointer;transition:all .2s;background:rgba(20,20,22,.8);flex-shrink:0}
+  .nav-btn:active{background:var(--gold);color:var(--ink);transform:scale(.92)}
+  .nav-btn:disabled{opacity:.3}
+  .slide-progress{flex:1;display:flex;flex-direction:column;gap:.4rem;align-items:center;min-width:0}
+  .slide-counter{font-size:clamp(.7rem,1.4vw,.8rem);letter-spacing:.25em;color:rgba(201,169,97,.8);font-variant-numeric:tabular-nums}
+  .slide-dots{display:flex;gap:clamp(3px,.8vw,5px);align-items:center;justify-content:center;max-width:100%;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding:.25rem 0}
+  .slide-dots::-webkit-scrollbar{display:none}
+  .slide-dot{width:clamp(5px,1vw,7px);height:clamp(5px,1vw,7px);border-radius:50%;background:rgba(201,169,97,.25);transition:all .3s;flex-shrink:0;cursor:pointer}
+  .slide-dot.active{background:var(--gold);width:clamp(20px,4vw,28px);border-radius:3px}
+  
+  .menu-btn{width:44px;height:44px;border:1px solid rgba(201,169,97,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gold);cursor:pointer;background:rgba(20,20,22,.8)}
+  .menu-btn:active{background:var(--gold);color:var(--ink)}
+  .menu-panel{position:fixed;inset:0;z-index:200;background:rgba(10,10,11,.98);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:none;flex-direction:column;padding:calc(var(--safe-top) + 80px) clamp(1.5rem,4vw,2.5rem) calc(var(--safe-bottom) + 2rem);overflow-y:auto;animation:fadeIn .3s}
+  .menu-panel.open{display:flex}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .menu-item{padding:1rem 0;border-bottom:1px solid rgba(201,169,97,.1);display:flex;align-items:center;gap:.75rem;cursor:pointer;transition:all .2s}
+  .menu-item:active{padding-left:.5rem;color:var(--gold)}
+  .menu-item.active{color:var(--gold)}
+  .menu-item-num{font-family:'Playfair Display',Georgia,serif;color:var(--gold);font-size:1.1rem;width:1.75rem;flex-shrink:0}
+  .menu-item-title{font-size:clamp(1rem,2vw,1.1rem);letter-spacing:.02em}
+  .menu-close{position:absolute;top:calc(var(--safe-top) + 1rem);right:1rem;width:44px;height:44px;border:1px solid rgba(201,169,97,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gold);cursor:pointer;background:rgba(20,20,22,.8)}
+  
+  .grid-2{display:grid;grid-template-columns:1fr;gap:clamp(1rem,2vw,1.5rem)}
+  @media(min-width:640px){.grid-2{grid-template-columns:repeat(2,1fr)}}
+  .grid-3{display:grid;grid-template-columns:1fr;gap:clamp(1rem,2vw,1.5rem)}
+  @media(min-width:640px){.grid-3{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:900px){.grid-3{grid-template-columns:repeat(3,1fr)}}
+  .grid-4{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(1rem,2vw,1.5rem)}
+  @media(min-width:640px){.grid-4{grid-template-columns:repeat(4,1fr)}}
+  .grid-5{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(.75rem,1.5vw,1rem)}
+  @media(min-width:640px){.grid-5{grid-template-columns:repeat(5,1fr)}}
+  
+  .hero-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(1.5rem,3vw,2.5rem)}
+  @media(min-width:640px){.hero-stats{grid-template-columns:repeat(4,1fr)}}
+  
+  .foda-grid{display:grid;grid-template-columns:1fr;gap:clamp(1rem,2vw,1.5rem)}
+  @media(min-width:640px){.foda-grid{grid-template-columns:repeat(2,1fr)}}
+  
+  .hide-mobile{display:none}
+  @media(min-width:768px){.hide-mobile{display:block}}
+  
+  .loading{position:fixed;inset:0;background:var(--ink);z-index:1000;display:flex;align-items:center;justify-content:center;transition:opacity .5s}
+  .loading.done{opacity:0;pointer-events:none}
+  .loading-logo{width:64px;height:64px;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;color:var(--gold);font-size:1.5rem;animation:loadPulse 1.5s infinite}
+  @keyframes loadPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.1);opacity:.7}}
+  
+  .swipe-hint{position:fixed;bottom:calc(var(--safe-bottom) + 104px);left:50%;transform:translateX(-50%);color:rgba(201,169,97,.5);font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;z-index:50;pointer-events:none;animation:swipeHint 3s ease-in-out forwards;display:flex;align-items:center;gap:.4rem;white-space:nowrap}
+  @keyframes swipeHint{0%{opacity:0;transform:translateX(-50%) translateY(10px)}20%{opacity:1;transform:translateX(-50%) translateY(0)}80%{opacity:1;transform:translateX(-50%) translateY(0)}100%{opacity:0;transform:translateX(-50%) translateY(-10px)}}
+  .swipe-arrow{display:inline-block;animation:swipeArrow 1.5s ease-in-out infinite}
+  @keyframes swipeArrow{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+  .text-balance{text-wrap:balance}
+  
+  /* Reset de Tailwind para h1-h6 */
+  h1,h2,h3,h4,h5,h6{margin:0}
+</style>
+</head>
+<body>
+
+<div class="loading" id="loading"><div class="loading-logo">D</div></div>
+<div class="grain"></div>
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="flex items-center gap-3">
+    <div class="logo-mark">D</div>
+    <div>
+      <div class="serif text-base gold leading-tight font-semibold" style="font-size:1rem">DOSUNO</div>
+      <div class="text-[10px] tracking-[.25em] text-white/40 hide-mobile leading-tight">RECONVERSIÓN ESTRATÉGICA</div>
+    </div>
+  </div>
+  <button class="menu-btn" onclick="toggleMenu()" aria-label="Menú">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+</div>
+
+<!-- MENU -->
+<div class="menu-panel" id="menuPanel">
+  <button class="menu-close" onclick="toggleMenu()" aria-label="Cerrar">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+  <div class="mb-6">
+    <div class="text-xs tracking-[.25em] text-white/40 mb-2 uppercase">Contenido</div>
+    <div class="serif text-2xl gold">Navegación</div>
+  </div>
+  <div id="menuItems"></div>
+  <div class="mt-auto pt-6 border-t border-white/10 mt-6">
+    <div class="text-xs tracking-[.25em] text-white/40 mb-1 uppercase">DosUno · 2026</div>
+    <div class="text-xs text-white/50">Zona Metropolitana de Guadalajara</div>
+  </div>
+</div>
+
+<!-- SLIDE 1: HERO -->
+<section class="slide active" data-slide="1" data-title="Inicio">
+  <div class="hero-bg"></div>
+  <div class="content-wrap relative z-10">
+    <div class="tag mb-6">Propuesta Ejecutiva · Dic 2026</div>
+    <h1 class="text-balance">
+      De <span class="italic gold">Constructora</span><br>
+      a <span class="gradient-text">Plataforma B2B</span><br>
+      de Ejecución.
+    </h1>
+    <p class="lead max-w-3xl">
+      Un modelo sin caducidad, sin capital propio en riesgo y con flujo semanal garantizado. DosUno se convierte en el brazo técnico invisible de los arquitectos recién egresados de Guadalajara.
+    </p>
+    <div class="flex flex-wrap gap-2 mb-8">
+      <div class="chip"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse"></span> Cero financiamiento</div>
+      <div class="chip">12% utilidad limpia</div>
+      <div class="chip">Fondo semanal</div>
+      <div class="chip">Marca blanca</div>
+    </div>
+    <div class="divider"></div>
+    <div class="hero-stats mt-8">
+      <div>
+        <div class="text-[11px] tracking-[.2em] text-white/40 mb-2 uppercase font-medium">Año 1</div>
+        <div class="num" style="font-size:clamp(2.5rem,6vw,3.5rem)">$720K</div>
+        <div class="text-sm text-white/50 mt-2">Utilidad bruta</div>
+      </div>
+      <div>
+        <div class="text-[11px] tracking-[.2em] text-white/40 mb-2 uppercase font-medium">Año 2</div>
+        <div class="num" style="font-size:clamp(2.5rem,6vw,3.5rem)">$1.87M</div>
+        <div class="text-sm text-white/50 mt-2">Utilidad bruta</div>
+      </div>
+      <div>
+        <div class="text-[11px] tracking-[.2em] text-white/40 mb-2 uppercase font-medium">Riesgo</div>
+        <div class="num" style="font-size:clamp(2.5rem,6vw,3.5rem)">$0</div>
+        <div class="text-sm text-white/50 mt-2">Capital propio</div>
+      </div>
+      <div>
+        <div class="text-[11px] tracking-[.2em] text-white/40 mb-2 uppercase font-medium">Obras/Año</div>
+        <div class="num" style="font-size:clamp(2.5rem,6vw,3.5rem)">8+</div>
+        <div class="text-sm text-white/50 mt-2">Meta saludable</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 2: DIAGNÓSTICO -->
+<section class="slide" data-slide="2" data-title="Diagnóstico">
+  <div class="content-wrap">
+    <div class="tag mb-5">01 · Diagnóstico</div>
+    <h2 class="text-balance mb-5">¿Por qué <span class="italic gold">llegamos aquí</span>?</h2>
+    <p class="lead max-w-3xl">
+      El mercado nos dio una lectura clara. Los tres pilares tradicionales del sector en GDL están fracturados.
+    </p>
+    <div class="grid-3">
+      <div class="card card-glow">
+        <div class="serif text-5xl gold mb-4">01</div>
+        <h3 class="mb-3">Parálisis en preventas</h3>
+        <p class="text-white/60 leading-relaxed mb-4">
+          Fraudes inmobiliarios en GDL paralizaron los anticipos a marcas jóvenes.
+        </p>
+        <div class="divider"></div>
+        <div class="text-[10px] text-red-400/80 tracking-wider uppercase font-medium">Cliente desconfía</div>
+      </div>
+      <div class="card card-glow">
+        <div class="serif text-5xl gold mb-4">02</div>
+        <h3 class="mb-3">Márgenes erosionados</h3>
+        <p class="text-white/60 leading-relaxed mb-4">
+          Competir por precio alzado comprime la utilidad por debajo del 10%.
+        </p>
+        <div class="divider"></div>
+        <div class="text-[10px] text-red-400/80 tracking-wider uppercase font-medium">Margen &lt; 10%</div>
+      </div>
+      <div class="card card-glow">
+        <div class="serif text-5xl gold mb-4">03</div>
+        <h3 class="mb-3">CAC elevado y lento</h3>
+        <p class="text-white/60 leading-relaxed mb-4">
+          Captar dueños de tierra requiere inversión alta y ciclos de 6-9 meses.
+        </p>
+        <div class="divider"></div>
+        <div class="text-[10px] text-red-400/80 tracking-wider uppercase font-medium">Ciclos largos</div>
+      </div>
+    </div>
+    <div class="card mt-8" style="border-color:rgba(201,169,97,.5)">
+      <div class="flex items-start gap-5">
+        <div class="serif text-5xl gold shrink-0">→</div>
+        <div>
+          <div class="text-[10px] tracking-[.25em] gold mb-3 uppercase font-medium">Conclusión Directiva</div>
+          <p class="serif text-xl leading-relaxed">
+            "No necesitamos cambiar de industria. Necesitamos cambiar <span class="gold italic">quién nos trae al cliente</span> y <span class="gold italic">cómo cobramos</span>."
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 3: SOLUCIÓN -->
+<section class="slide" data-slide="3" data-title="Solución">
+  <div class="content-wrap">
+    <div class="tag mb-5">02 · La Solución</div>
+    <h2 class="text-balance mb-5">Marca Blanca <span class="italic gold">B2B</span></h2>
+    <p class="lead max-w-3xl">
+      Convertimos a DosUno en el brazo constructor y auditor de los arquitectos recién egresados de Guadalajara.
+    </p>
+    <div class="grid-3 mb-8">
+      <div class="card">
+        <div class="text-[10px] tracking-[.25em] gold mb-3 uppercase font-medium">El Generador</div>
+        <h3 class="mb-3">Arquitecto Joven</h3>
+        <p class="text-white/60 mb-5 leading-relaxed">
+          Trae al cliente de su círculo cercano (familiar, amigo, conocido).
+        </p>
+        <div class="divider"></div>
+        <div class="text-sm text-white/50">100% diseño + 5% comisión</div>
+      </div>
+      <div class="card" style="border-color:rgba(201,169,97,.5)">
+        <div class="text-[10px] tracking-[.25em] gold mb-3 uppercase font-medium">El Motor</div>
+        <h3 class="mb-3">DosUno</h3>
+        <p class="text-white/60 mb-5 leading-relaxed">
+          Presupuesta en 48 hrs, ejecuta, administra y audita bajo Marca Blanca.
+        </p>
+        <div class="divider"></div>
+        <div class="text-sm text-white/50">12% limpio por gerencia</div>
+      </div>
+      <div class="card">
+        <div class="text-[10px] tracking-[.25em] gold mb-3 uppercase font-medium">El Cliente</div>
+        <h3 class="mb-3">Propietario</h3>
+        <p class="text-white/60 mb-5 leading-relaxed">
+          Recibe obra auditada en 5 puntos, transparencia total y entrega sin fallos.
+        </p>
+        <div class="divider"></div>
+        <div class="text-sm text-white/50">Ahorra 10-15% vs tradicional</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="text-[10px] tracking-[.25em] gold mb-4 uppercase font-medium">¿Por qué no caduca?</div>
+      <p class="leading-relaxed text-white/80">
+        Cada semestre egresan <span class="gold serif text-3xl">cientos</span> de arquitectos en GDL (UdeG, ITESO, UAG, Tec, UNIVA). La <span class="gold italic">rotación renueva el embudo continuamente</span>. Con 1 o 2 obras por generación, la máquina nunca se detiene.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 4: ESCENARIOS -->
+<section class="slide" data-slide="4" data-title="Reparto Financiero">
+  <div class="content-wrap">
+    <div class="tag mb-5">03 · Reparto Financiero</div>
+    <h2 class="text-balance mb-5">Todos <span class="italic gold">ganan</span>.</h2>
+    <p class="lead max-w-3xl">
+      Así se reparte el dinero en cada proyecto. Nadie siente que le quitan.
+    </p>
+    <div class="card mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <div class="text-[10px] tracking-[.25em] gold mb-2 uppercase font-medium">Escenario A</div>
+          <h3 class="text-2xl mb-1">Remodelación Integral</h3>
+          <div class="text-white/50 text-sm">6-8 semanas · Costo: $600,000 MXN</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] tracking-[.25em] text-white/40 mb-1 uppercase font-medium">Fee 17%</div>
+          <div class="num" style="font-size:2rem">$102K</div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="stat-card card">
+          <div class="text-[10px] tracking-[.2em] text-white/40 mb-2 uppercase font-medium">Cliente</div>
+          <div class="text-sm text-white/60 mb-2">Paga fondo semanal</div>
+          <div class="serif text-2xl gold mb-2">Transparencia total</div>
+          <div class="text-sm text-white/50">Ahorra 10-15%</div>
+        </div>
+        <div class="stat-card card">
+          <div class="text-[10px] tracking-[.2em] text-white/40 mb-2 uppercase font-medium">Arquitecto</div>
+          <div class="text-sm text-white/60 mb-2">Diseño + supervisión</div>
+          <div class="serif text-2xl gold mb-2">$65,000 MXN</div>
+          <div class="text-sm text-white/50">$35k diseño + $30k comisión</div>
+        </div>
+        <div class="stat-card card">
+          <div class="text-[10px] tracking-[.2em] text-white/40 mb-2 uppercase font-medium">DosUno</div>
+          <div class="text-sm text-white/60 mb-2">Gerencia y auditoría</div>
+          <div class="serif text-2xl gold mb-2">$72,000 MXN</div>
+          <div class="text-sm text-white/50">12% limpio · $0 capital</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <div class="text-[10px] tracking-[.25em] gold mb-2 uppercase font-medium">Escenario B</div>
+          <h3 class="text-2xl mb-1">Casa Residencial Media</h3>
+          <div class="text-white/50 text-sm">6 meses · Costo: $3,000,000 MXN</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] tracking-[.25em] text-white/40 mb-1 uppercase font-medium">Fee 17%</div>
+          <div class="num" style="font-size:2rem">$510K</div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="stat-card card">
+          <div class="text-[10px] tracking-[.2em] text-white/40 mb-2 uppercase font-medium">Cliente</div>
+          <div class="text-sm text-white/60 mb-2">Terreno + fondo</div>
+          <div class="serif text-2xl gold mb-2">Casa llave en mano</div>
+          <div class="text-sm text-white/50">Respaldo formal</div>
+        </div>
+        <div class="stat-card card">
+          <div class="text-[10px] tracking-[.2em] text-white/40 mb-2 uppercase font-medium">Arquitecto</div>
+          <div class="text-sm text-white/60 mb-2">Proyecto + dirección</div>
+          <div class="serif text-2xl gold mb-2">$270,000 MXN</div>
+          <div class="text-sm text-white/50">$120k + $150k comisión</div>
+        </div>
+        <div class="stat-card card">
+          <div class="text-[10px] tracking-[.2em] text-white/40 mb-2 uppercase font-medium">DosUno</div>
+          <div class="text-sm text-white/60 mb-2">Ejecución total</div>
+          <div class="serif text-2xl gold mb-2">$360,000 MXN</div>
+          <div class="text-sm text-white/50">12% · $60k/mes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5: BLINDAJE -->
+<section class="slide" data-slide="5" data-title="Blindaje">
+  <div class="content-wrap">
+    <div class="tag mb-5">04 · Blindaje Financiero</div>
+    <h2 class="text-balance mb-5">Cuatro <span class="italic gold">candados</span>.</h2>
+    <p class="lead max-w-3xl">
+      Reglas innegociables para que nunca repitamos los errores del pasado.
+    </p>
+    <div class="grid-2">
+      <div class="card card-glow">
+        <div class="flex items-start gap-5">
+          <div class="num shrink-0" style="font-size:2.5rem">01</div>
+          <div>
+            <h3 class="mb-3">Cero Financiamiento</h3>
+            <p class="text-white/60 leading-relaxed">
+              Operación <span class="gold">Open Book</span> con Fondo Revolvente. Cliente deposita 25% y repone cada viernes. <span class="gold">DosUno no pone un peso.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="card card-glow">
+        <div class="flex items-start gap-5">
+          <div class="num shrink-0" style="font-size:2.5rem">02</div>
+          <div>
+            <h3 class="mb-3">Margen Protegido (17%)</h3>
+            <p class="text-white/60 leading-relaxed">
+              12% utilidad limpia + 5% comisión arquitecto. <span class="gold">Cero absorción de sobrecostos.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="card card-glow">
+        <div class="flex items-start gap-5">
+          <div class="num shrink-0" style="font-size:2.5rem">03</div>
+          <div>
+            <h3 class="mb-3">Cero Nómina de Campo</h3>
+            <p class="text-white/60 leading-relaxed">
+              Padrón de subcontratistas a destajo. <span class="gold">3 opciones por especialidad</span> para evitar desabasto.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="card card-glow">
+        <div class="flex items-start gap-5">
+          <div class="num shrink-0" style="font-size:2.5rem">04</div>
+          <div>
+            <h3 class="mb-3">Fondo de Garantía 10%</h3>
+            <p class="text-white/60 leading-relaxed">
+              Retención semanal del 10% a subcontratistas. <span class="gold">Si alguien falla, se repara con su propia retención.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card mt-8" style="border-color:rgba(201,169,97,.5)">
+      <div class="text-[10px] tracking-[.25em] gold mb-5 uppercase font-medium">Auditoría de 5 Puntos Críticos</div>
+      <div class="grid-5">
+        <div class="text-center p-4">
+          <div class="serif text-3xl gold mb-2">01</div>
+          <div class="text-sm text-white/70">Trazo y cimentación</div>
+        </div>
+        <div class="text-center p-4">
+          <div class="serif text-3xl gold mb-2">02</div>
+          <div class="text-sm text-white/70">Pruebas hidrostáticas</div>
+        </div>
+        <div class="text-center p-4">
+          <div class="serif text-3xl gold mb-2">03</div>
+          <div class="text-sm text-white/70">Balanceo eléctrico</div>
+        </div>
+        <div class="text-center p-4">
+          <div class="serif text-3xl gold mb-2">04</div>
+          <div class="text-sm text-white/70">Impermeabilización</div>
+        </div>
+        <div class="text-center p-4">
+          <div class="serif text-3xl gold mb-2">05</div>
+          <div class="text-sm text-white/70">Acabados finales</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 6: FODA -->
+<section class="slide" data-slide="6" data-title="FODA">
+  <div class="content-wrap">
+    <div class="tag mb-5">05 · Análisis Estratégico</div>
+    <h2 class="text-balance mb-5">Análisis <span class="italic gold">FODA</span></h2>
+    <p class="lead max-w-3xl">
+      Lectura honesta de nuestra posición competitiva en la ZMG.
+    </p>
+    <div class="foda-grid">
+      <div class="card foda-f">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-11 h-11 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 serif text-2xl shrink-0">F</div>
+          <h3 class="text-xl mb-0">Fortalezas</h3>
+        </div>
+        <ul class="space-y-3 text-base text-white/80">
+          <li class="flex gap-2"><span class="gold">·</span> Marketing digital y generación de demanda</li>
+          <li class="flex gap-2"><span class="gold">·</span> Cero gasto fijo en cuadrillas</li>
+          <li class="flex gap-2"><span class="gold">·</span> Auditoría técnica y control de calidad</li>
+          <li class="flex gap-2"><span class="gold">·</span> Cotización en 48 hrs</li>
+        </ul>
+      </div>
+      <div class="card foda-o">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-11 h-11 rounded-full flex items-center justify-center serif text-2xl shrink-0" style="background:rgba(201,169,97,.2);color:var(--gold)">O</div>
+          <h3 class="text-xl mb-0">Oportunidades</h3>
+        </div>
+        <ul class="space-y-3 text-base text-white/80">
+          <li class="flex gap-2"><span class="gold">·</span> Miles de egresados cada semestre en GDL</li>
+          <li class="flex gap-2"><span class="gold">·</span> Alta demanda de remodelaciones</li>
+          <li class="flex gap-2"><span class="gold">·</span> Desconfianza hacia maestros informales</li>
+          <li class="flex gap-2"><span class="gold">·</span> Interioristas saturados sin obra civil</li>
+        </ul>
+      </div>
+      <div class="card foda-d">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-11 h-11 rounded-full flex items-center justify-center serif text-2xl shrink-0" style="background:rgba(231,76,60,.2);color:#e74c3c">D</div>
+          <h3 class="text-xl mb-0">Debilidades</h3>
+        </div>
+        <ul class="space-y-3 text-base text-white/80">
+          <li class="flex gap-2"><span style="color:#e74c3c">·</span> Sin capital para obras a precio alzado</li>
+          <li class="flex gap-2"><span style="color:#e74c3c">·</span> Marca joven vs constructoras tradicionales</li>
+          <li class="flex gap-2"><span style="color:#e74c3c">·</span> Dependencia de subcontratistas externos</li>
+        </ul>
+      </div>
+      <div class="card foda-a">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-11 h-11 rounded-full flex items-center justify-center serif text-2xl shrink-0" style="background:rgba(52,152,219,.2);color:#3498db">A</div>
+          <h3 class="text-xl mb-0">Amenazas</h3>
+        </div>
+        <ul class="space-y-3 text-base text-white/80">
+          <li class="flex gap-2"><span style="color:#3498db">·</span> Fuga de clientes (arquitecto usa presupuesto solo)</li>
+          <li class="flex gap-2"><span style="color:#3498db">·</span> Retrasos de proveedores</li>
+          <li class="flex gap-2"><span style="color:#3498db">·</span> Clientes que regatean honorarios</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 7: UNIVERSIDADES -->
+<section class="slide" data-slide="7" data-title="Universidades">
+  <div class="content-wrap">
+    <div class="tag mb-5">06 · Captación Universitaria</div>
+    <h2 class="text-balance mb-5">Cómo <span class="italic gold">penetramos</span> las escuelas.</h2>
+    <p class="lead max-w-3xl">
+      Entramos por la vía académica-práctica, donde las sociedades de alumnos buscan ponentes gratuitos.
+    </p>
+    <div class="grid-3 mb-8">
+      <div class="card card-glow">
+        <div class="serif text-5xl gold mb-4">01</div>
+        <h3 class="mb-3">Alianza con Sociedades</h3>
+        <p class="text-white/60 leading-relaxed mb-4">
+          Contactamos CEAA de CUAAD, ITESO, UAG, Tec y UNIVA. Masterclass gratuitas.
+        </p>
+        <div class="chip">Prestigio sin costo</div>
+      </div>
+      <div class="card card-glow">
+        <div class="serif text-5xl gold mb-4">02</div>
+        <h3 class="mb-3">Geofencing Digital</h3>
+        <p class="text-white/60 leading-relaxed mb-4">
+          Anuncios en Instagram/Facebook con radio 2 km alrededor de campus. Edades 22-28.
+        </p>
+        <div class="chip">Hiper-segmentación</div>
+      </div>
+      <div class="card card-glow">
+        <div class="serif text-5xl gold mb-4">03</div>
+        <h3 class="mb-3">Bolsa de Trabajo</h3>
+        <p class="text-white/60 leading-relaxed mb-4">
+          Vacantes de Residente Junior y Alianzas para Egresados Emprendedores.
+        </p>
+        <div class="chip">Acceso a bases de datos</div>
+      </div>
+    </div>
+    <div class="card" style="border-color:rgba(201,169,97,.5)">
+      <div class="text-[10px] tracking-[.25em] gold mb-5 uppercase font-medium">Campus Objetivo en ZMG</div>
+      <div class="grid-5">
+        <div class="text-center p-4">
+          <div class="serif text-2xl gold mb-1">CUAAD</div>
+          <div class="text-sm text-white/50">UdeG</div>
+        </div>
+        <div class="text-center p-4">
+          <div class="serif text-2xl gold mb-1">ITESO</div>
+          <div class="text-sm text-white/50">Pte. Sur</div>
+        </div>
+        <div class="text-center p-4">
+          <div class="serif text-2xl gold mb-1">UAG</div>
+          <div class="text-sm text-white/50">Lomas</div>
+        </div>
+        <div class="text-center p-4">
+          <div class="serif text-2xl gold mb-1">TEC</div>
+          <div class="text-sm text-white/50">Aviación</div>
+        </div>
+        <div class="text-center p-4">
+          <div class="serif text-2xl gold mb-1">UNIVA</div>
+          <div class="text-sm text-white/50">Del Valle</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 8: CONFIANZA -->
+<section class="slide" data-slide="8" data-title="Confianza">
+  <div class="content-wrap">
+    <div class="tag mb-5">07 · Protocolo Anti-Desconfianza</div>
+    <h2 class="text-balance mb-5">Cómo garantizamos <span class="italic gold">no robar</span> al cliente.</h2>
+    <p class="lead max-w-3xl">
+      Cuatro candados visibles destruyen esa objeción desde el minuto uno.
+    </p>
+    <div class="space-y-4">
+      <div class="card flex gap-5 items-start">
+        <div class="num shrink-0" style="font-size:2rem">01</div>
+        <div>
+          <h3 class="mb-3">Identidad Marca Blanca Real</h3>
+          <p class="text-white/60 leading-relaxed">
+            Sin lonas de DosUno. Nos presentamos con tarjeta del despacho como <span class="gold">"Director de Ingeniería Asociado"</span>.
+          </p>
+        </div>
+      </div>
+      <div class="card flex gap-5 items-start">
+        <div class="num shrink-0" style="font-size:2rem">02</div>
+        <div>
+          <h3 class="mb-3">El Arquitecto controla su cobro</h3>
+          <p class="text-white/60 leading-relaxed">
+            Jamás cotizamos diseño. <span class="gold">Nosotros mismos redirigimos al cliente con el arquitecto.</span>
+          </p>
+        </div>
+      </div>
+      <div class="card flex gap-5 items-start">
+        <div class="num shrink-0" style="font-size:2rem">03</div>
+        <div>
+          <h3 class="mb-3">Cláusula Penal Bidireccional</h3>
+          <p class="text-white/60 leading-relaxed">
+            DosUno paga <span class="gold">15% del valor</span> si contactamos al cliente sin autorización. Multa propia = confianza total.
+          </p>
+        </div>
+      </div>
+      <div class="card flex gap-5 items-start">
+        <div class="num shrink-0" style="font-size:2rem">04</div>
+        <div>
+          <h3 class="mb-3">Chat Grupal Transparente</h3>
+          <p class="text-white/60 leading-relaxed">
+            Toda comunicación con cliente en WhatsApp <span class="gold">con arquitecto siempre incluido</span>. Cero mensajes por detrás.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 9: PROYECCIONES -->
+<section class="slide" data-slide="9" data-title="Proyecciones">
+  <div class="content-wrap">
+    <div class="tag mb-5">08 · Proyecciones</div>
+    <h2 class="text-balance mb-5">Escenarios <span class="italic gold">realistas</span>.</h2>
+    <p class="lead max-w-3xl">
+      Tickets: $600K remodelación · $3M casa. Proyección sin capital propio invertido.
+    </p>
+    <div class="grid-3 mb-8">
+      <div class="card">
+        <div class="text-[10px] tracking-[.25em] text-white/40 mb-2 uppercase font-medium">Escenario 1</div>
+        <h3 class="text-xl mb-1">Arranque</h3>
+        <div class="text-sm text-white/50 mb-5">Año 1</div>
+        <div class="divider"></div>
+        <div class="space-y-4 mt-5">
+          <div><div class="text-[10px] text-white/40 uppercase">Obras</div><div class="text-base">6 remodel. + 1 casa</div></div>
+          <div><div class="text-[10px] text-white/40 uppercase">Volumen</div><div class="text-base">$6,000,000</div></div>
+          <div><div class="text-[10px] text-white/40 uppercase">Utilidad DosUno</div><div class="serif text-2xl gold">$720,000</div></div>
+          <div><div class="text-[10px] text-white/40 uppercase">Mensual</div><div class="text-xl gold">$60,000/mes</div></div>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(201,169,97,.5)">
+        <div class="text-[10px] tracking-[.25em] gold mb-2 uppercase font-medium">Escenario 2</div>
+        <h3 class="text-xl mb-1">Consolidación</h3>
+        <div class="text-sm text-white/50 mb-5">Año 2</div>
+        <div class="divider"></div>
+        <div class="space-y-4 mt-5">
+          <div><div class="text-[10px] text-white/40 uppercase">Obras</div><div class="text-base">12 remodel. + 3 casas</div></div>
+          <div><div class="text-[10px] text-white/40 uppercase">Volumen</div><div class="text-base">$15,600,000</div></div>
+          <div><div class="text-[10px] text-white/40 uppercase">Utilidad DosUno</div><div class="serif text-2xl gold">$1,872,000</div></div>
+          <div><div class="text-[10px] text-white/40 uppercase">Mensual</div><div class="text-xl gold">$156,000/mes</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="text-[10px] tracking-[.25em] text-white/40 mb-2 uppercase font-medium">Escenario 3</div>
+        <h3 class="text-xl mb-1">Dominio ZMG</h3>
+        <div class="text-sm text-white/50 mb-5">Año 3+</div>
+        <div class="divider"></div>
+        <div class="space-y-4 mt-5">
+          <div><div class="text-[10px] text-white/40 uppercase">Obras</div><div class="text-base">30 remodel. + 12 casas</div></div>
+          <div><div class="text-[10px] text-white/40 uppercase">Volumen</div><div class="text-base">$57,900,000</div></div>
+          <div><div class="text-[10px] text-white/40 uppercase">Utilidad DosUno</div><div class="serif text-2xl gold">$6,948,000</div></div>
+          <div><div class="text-[10px] text-white/40 uppercase">Mensual</div><div class="text-xl gold">$579,000/mes</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="text-[10px] tracking-[.25em] gold mb-4 uppercase font-medium">Crecimiento Acumulado</div>
+      <div style="height:260px;position:relative"><canvas id="growthChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 10: PLAN 30 DÍAS -->
+<section class="slide" data-slide="10" data-title="Plan 30 Días">
+  <div class="content-wrap">
+    <div class="tag mb-5">09 · Plan de Acción</div>
+    <h2 class="text-balance mb-5">Ejecución <span class="italic gold">en 30 días</span>.</h2>
+    <p class="lead max-w-3xl">
+      Validar el giro frente a dirección sin comprometer presupuesto.
+    </p>
+    <div class="space-y-8">
+      <div class="timeline-item pb-8">
+        <div class="flex items-center gap-2 mb-3 flex-wrap">
+          <div class="chip">Semana 1</div>
+          <div class="text-[10px] tracking-[.2em] text-white/40 uppercase font-medium">Blindaje Legal</div>
+        </div>
+        <h3 class="text-xl mb-3">Formalizar formatos contractuales</h3>
+        <ul class="checklist text-white/70">
+          <li>Convenio Alianza Marca Blanca y No Elusión</li>
+          <li>Contrato Administración Fondo Revolvente</li>
+          <li>Cláusula penal bidireccional 15%</li>
+        </ul>
+      </div>
+      <div class="timeline-item pb-8">
+        <div class="flex items-center gap-2 mb-3 flex-wrap">
+          <div class="chip">Semana 2</div>
+          <div class="text-[10px] tracking-[.2em] text-white/40 uppercase font-medium">Cadena Suministro</div>
+        </div>
+        <h3 class="text-xl mb-3">Cerrar acuerdos con cuadrillas base</h3>
+        <ul class="checklist text-white/70">
+          <li>3 contratistas por especialidad a destajo</li>
+          <li>Albañilería, tablaroca, instalaciones, carpintería</li>
+          <li>Retención 10% acordada por escrito</li>
+        </ul>
+      </div>
+      <div class="timeline-item pb-8">
+        <div class="flex items-center gap-2 mb-3 flex-wrap">
+          <div class="chip">Semana 3</div>
+          <div class="text-[10px] tracking-[.2em] text-white/40 uppercase font-medium">Captación B2B</div>
+        </div>
+        <h3 class="text-xl mb-3">Lanzar primer taller gratuito</h3>
+        <ul class="checklist text-white/70">
+          <li>"Cómo presupuestar tu primera obra sin perder dinero"</li>
+          <li>Meta: 15 asistentes calificados</li>
+          <li>Contacto con 5 sociedades de alumnos</li>
+        </ul>
+      </div>
+      <div class="timeline-item">
+        <div class="flex items-center gap-2 mb-3 flex-wrap">
+          <div class="chip">Semana 4</div>
+          <div class="text-[10px] tracking-[.2em] text-white/40 uppercase font-medium">Cierre</div>
+        </div>
+        <h3 class="text-xl mb-3">Primeros 2 proyectos en cotización</h3>
+        <ul class="checklist text-white/70">
+          <li>Reuniones 1 a 1 con arquitectos</li>
+          <li>Presupuesto paramétrico en 48 hrs</li>
+          <li>Cierre tripartita con cliente final</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card mt-8" style="border-color:rgba(201,169,97,.5)">
+      <div class="text-[10px] tracking-[.25em] gold mb-4 uppercase font-medium">Meta Saludable</div>
+      <p class="serif text-xl leading-relaxed">
+        <span class="gold text-2xl">8 contratos al año</span> = 
+        <span class="gold text-2xl">$96,000 MXN mensuales</span> de utilidad limpia. 
+        Solo <span class="gold text-2xl">6 arquitectos jóvenes al año</span> (uno cada 2 meses).
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 11: CIERRE -->
+<section class="slide" data-slide="11" data-title="Cierre">
+  <div class="content-wrap text-center">
+    <div class="tag mb-6">Mensaje de Cierre</div>
+    <h2 class="text-balance mb-8 serif">
+      "No pedimos capital para apostar. Estamos <span class="italic gold">reestructurando el modelo</span> para cobrar por administrar el dinero y clientes que otros ya tienen."
+    </h2>
+    <div class="divider max-w-md mx-auto"></div>
+    <p class="lead max-w-2xl mx-auto mb-8">
+      Eliminamos el riesgo financiero. Convertimos la rotación natural del gremio en nuestro motor de ventas.
+    </p>
+    <div class="hero-stats max-w-3xl mx-auto mb-8">
+      <div>
+        <div class="num" style="font-size:clamp(2.5rem,6vw,3.5rem)">$0</div>
+        <div class="text-[11px] tracking-[.2em] text-white/50 mt-3 uppercase font-medium">Capital en riesgo</div>
+      </div>
+      <div>
+        <div class="num" style="font-size:clamp(2.5rem,6vw,3.5rem)">12%</div>
+        <div class="text-[11px] tracking-[.2em] text-white/50 mt-3 uppercase font-medium">Utilidad limpia</div>
+      </div>
+      <div>
+        <div class="num" style="font-size:clamp(2.5rem,6vw,3.5rem)">∞</div>
+        <div class="text-[11px] tracking-[.2em] text-white/50 mt-3 uppercase font-medium">Embudo renovable</div>
+      </div>
+      <div>
+        <div class="num" style="font-size:clamp(2.5rem,6vw,3.5rem)">30</div>
+        <div class="text-[11px] tracking-[.2em] text-white/50 mt-3 uppercase font-medium">Días para validar</div>
+      </div>
+    </div>
+    <div class="flex flex-wrap justify-center gap-3">
+      <button class="btn btn-solid" onclick="goTo(0)">Volver al Inicio</button>
+      <button class="btn" onclick="alert('Plan ejecutivo DosUno · Diciembre 2026 · Confidencial')">Compartir</button>
+    </div>
+    <div class="mt-12 pt-8 border-t border-white/10">
+      <div class="flex items-center justify-center gap-3 mb-4">
+        <div class="logo-mark">D</div>
+        <div class="serif gold text-2xl">DOSUNO</div>
+      </div>
+      <div class="text-[10px] tracking-[.25em] text-white/40 uppercase">ZMG · 2026 · Confidencial</div>
+    </div>
+  </div>
+</section>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="nav-btn" id="prevBtn" onclick="prev()" aria-label="Anterior">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="slide-progress">
+      <div class="slide-counter" id="counter">01 / 11</div>
+      <div class="slide-dots" id="dots"></div>
+    </div>
+    <button class="nav-btn" id="nextBtn" onclick="next()" aria-label="Siguiente">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="swipe-hint" id="swipeHint">
+  Desliza <span class="swipe-arrow">→</span>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+  let touchStartX = 0, touchStartY = 0, touchEndX = 0, touchEndY = 0;
+
+  const menuTitles = Array.from(slides).map((s,i)=>({
+    num: String(i+1).padStart(2,'0'),
+    title: s.dataset.title || `Slide ${i+1}`
+  }));
+
+  function buildDots(){
+    const dots = document.getElementById('dots');
+    for(let i=0;i<total;i++){
+      const d = document.createElement('div');
+      d.className = 'slide-dot' + (i===0?' active':'');
+      d.onclick = ()=>goTo(i);
+      d.setAttribute('aria-label', `Ir a slide ${i+1}`);
+      dots.appendChild(d);
+    }
+  }
+
+  function buildMenu(){
+    const menu = document.getElementById('menuItems');
+    menuTitles.forEach((item,i)=>{
+      const el = document.createElement('div');
+      el.className = 'menu-item' + (i===0?' active':'');
+      el.innerHTML = `<div class="menu-item-num">${item.num}</div><div class="menu-item-title">${item.title}</div>`;
+      el.onclick = ()=>{goTo(i);toggleMenu();};
+      menu.appendChild(el);
+    });
+  }
+
+  buildDots();
+  buildMenu();
+
+  function goTo(i){
+    if(i<0||i>=total) return;
+    slides[current].classList.remove('active');
+    current = i;
+    slides[current].classList.add('active');
+    slides[current].scrollTop = 0;
+    
+    document.querySelectorAll('.slide-dot').forEach((d,idx)=>d.classList.toggle('active',idx===current));
+    const activeDot = document.querySelector('.slide-dot.active');
+    if(activeDot) activeDot.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+    
+    document.getElementById('counter').textContent = String(current+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+    document.getElementById('progressBar').style.width = ((current+1)/total*100)+'%';
+    document.getElementById('prevBtn').disabled = current===0;
+    document.getElementById('nextBtn').disabled = current===total-1;
+    document.querySelectorAll('.menu-item').forEach((m,idx)=>m.classList.toggle('active',idx===current));
+    
+    if(current===8 && !window._chartInit){ initChart(); window._chartInit=true; }
+    
+    const hint = document.getElementById('swipeHint');
+    if(hint) hint.style.display = 'none';
+    if(navigator.vibrate) navigator.vibrate(8);
+  }
+  
+  function next(){goTo(current+1)}
+  function prev(){goTo(current-1)}
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key===' ') next();
+    if(e.key==='ArrowLeft') prev();
+    if(e.key==='Escape' && document.getElementById('menuPanel').classList.contains('open')) toggleMenu();
+  });
+
+  document.addEventListener('touchstart',e=>{
+    touchStartX = e.changedTouches[0].screenX;
+    touchStartY = e.changedTouches[0].screenY;
+  },{passive:true});
+
+  document.addEventListener('touchend',e=>{
+    touchEndX = e.changedTouches[0].screenX;
+    touchEndY = e.changedTouches[0].screenY;
+    handleSwipe();
+  },{passive:true});
+
+  function handleSwipe(){
+    const diffX = touchStartX - touchEndX;
+    const diffY = touchStartY - touchEndY;
+    if(Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50){
+      if(diffX > 0) next(); else prev();
+    }
+  }
+
+  function toggleMenu(){
+    const panel = document.getElementById('menuPanel');
+    panel.classList.toggle('open');
+    document.body.style.overflow = panel.classList.contains('open') ? 'hidden' : '';
+  }
+
+  function initChart(){
+    const canvas = document.getElementById('growthChart');
+    if(!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const grad = ctx.createLinearGradient(0,0,0,260);
+    grad.addColorStop(0,'rgba(201,169,97,.5)');
+    grad.addColorStop(1,'rgba(201,169,97,0)');
+    
+    new Chart(ctx,{
+      type:'line',
+      data:{
+        labels:['Año 1','Año 2','Año 3+'],
+        datasets:[{
+          label:'Utilidad Acumulada (MXN)',
+          data:[720000,2592000,9540000],
+          borderColor:'#c9a961',
+          backgroundColor:grad,
+          borderWidth:2,
+          fill:true,
+          tension:.4,
+          pointBackgroundColor:'#c9a961',
+          pointBorderColor:'#0a0a0b',
+          pointBorderWidth:2,
+          pointRadius:5,
+          pointHoverRadius:7
+        }]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        plugins:{
+          legend:{labels:{color:'#f4efe6',font:{family:'Inter',size:12},boxWidth:12}},
+          tooltip:{
+            backgroundColor:'#141416',
+            borderColor:'#c9a961',
+            borderWidth:1,
+            titleColor:'#c9a961',
+            bodyColor:'#f4efe6',
+            padding:10,
+            callbacks:{label:c=>'$'+c.parsed.y.toLocaleString('es-MX')+' MXN'}
+          }
+        },
+        scales:{
+          y:{
+            ticks:{color:'rgba(244,239,230,.5)',font:{size:11},callback:v=>'$'+(v/1000000).toFixed(1)+'M'},
+            grid:{color:'rgba(201,169,97,.08)'}
+          },
+          x:{
+            ticks:{color:'rgba(244,239,230,.7)',font:{size:12}},
+            grid:{display:false}
+          }
+        }
+      }
+    });
+  }
+
+  window.addEventListener('load',()=>{
+    setTimeout(()=>{
+      document.getElementById('loading').classList.add('done');
+      setTimeout(()=>document.getElementById('loading').remove(),500);
+    },300);
+  });
+
+  goTo(0);
+</script>
+</body>
+</html>
+```
+
+**El problema real era Tailwind CSS.** Tailwind tiene un "preflight" (reset) que aplica `font-size: 2.25rem` a `h1`, `1.875rem` a `h2`, etc., y eso estaba **pisando** mis reglas CSS.
+
+**Las 2 soluciones aplicadas:**
+
+1. **Desactivé el preflight de Tailwind** con:
+```js
+tailwind.config = { corePlugins: { preflight: false } }
+```
+Esto elimina el reset agresivo de Tailwind que forzaba tamaños pequeños en h1-h6.
+
+2. **Agregué `!important`** a todas las reglas de tipografía (`h1`, `h2`, `h3`, `p`, `.lead`) para garantizar que mis tamaños se apliquen sin importar qué librería intente sobrescribirlos.
+
+3. **Agregué `h1,h2,h3,h4,h5,h6{margin:0}`** al final del CSS para limpiar cualquier margen residual.
+
+Ahora el título se verá **siempre grande e impactante** (mínimo 56px / 3.5rem) sin importar el tamaño de la ventana del navegador.
